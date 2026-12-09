@@ -199,10 +199,10 @@ const STORIES=[
   ['APD-9','Sprint 1','3 SP','Must have','Registrar movimientos de materiales','Conservar bitácora append-only con usuario, área, material, lote, cantidad y fecha sin borrado ni edición.','Revisar la bitácora y comprobar que los eventos originales nunca se editan ni eliminan.','movements'],
   ['APD-53','Sprint 1','3 SP','Should have','Reflejar movimientos en consulta de stock','Reflejar al instante cualquier ingreso, entrega o anulación en la consulta de stock.','Ejecutar un ingreso o entrega y validar inmediatamente el nuevo disponible en Inventario.','inventory'],
   ['APD-21','Sprint 1','1 SP','Must have','Consultar stock de materiales','Buscar por código, nombre, categoría o lote y revisar stock inicial vs disponible.','Filtrar un material o código de lote y comparar el saldo total con el detalle por lote.','inventory'],
-  ['APD-73','Sprint 2','5 SP','Must have','Consultar historial de movimientos por lote','Seleccionar cualquier lote para revisar proveedor, recepción, saldo inicial/actual y línea de tiempo cronológica.','Abrir L-2026-001 en Trazabilidad y lotes (o desde Inventario) y recorrer su línea de tiempo.','movements'],
+  ['APD-73','Sprint 2','5 SP','Should have','Consultar historial de movimientos por lote','Seleccionar cualquier lote para revisar proveedor, recepción, saldo inicial/actual y línea de tiempo cronológica.','Abrir L-2026-001 en Trazabilidad y lotes (o desde Inventario) y recorrer su línea de tiempo.','movements'],
   ['APD-77','Sprint 2','8 SP','Must have','Solicitar materiales a bodega','Crear solicitud asociada a solicitante, área y proyecto; aprobar verificando stock y límite; registrar retiro separado.','Enviar solicitud como Operario, aprobar como Jefe de bodega y registrar retiro como Bodeguero.','requests'],
   ['APD-41','Sprint 2','5 SP','Should have','Establecer límites de consumo','Configurar límites por proyecto, área y material como Jefe de planta y visualizar porcentaje consumido.','Editar un límite como Jefe de planta y verificar su efecto en Solicitudes y Entregas.','consumption'],
-  ['APD-69','Sprint 2','3 SP','Must have','Anular retiros de materiales','Jefe autorizado anula un retiro mediante modal con motivo; repone stock y crea evento reversa conservando el original.','Anular MOV-0005 como Jefe de bodega, confirmar reposición a 480 kg y revisar vínculo en bitácora.','movements']
+  ['APD-69','Sprint 2','3 SP','Should have','Anular retiros de materiales','Jefe autorizado anula un retiro mediante modal con motivo; repone stock y crea evento reversa conservando el original.','Anular MOV-0005 como Jefe de bodega, confirmar reposición a 480 kg y revisar vínculo en bitácora.','movements']
 ];
 
 const FUTURE_BACKLOG=[
@@ -210,8 +210,8 @@ const FUTURE_BACKLOG=[
   ['APD-65','Must have','8 SP','Acceder al sistema desde distintos dispositivos','Validación multiplataforma y sesiones autenticadas en terreno.'],
   ['APD-17','Should have','3 SP','Adjuntar documentos a materiales','Repositorio completo de Certificados de Colada, planos y fichas técnicas con hash.'],
   ['APD-25','Should have','8 SP','Visualizar documentos de materiales','Visor documental en línea optimizado para red móvil de taller.'],
-  ['APD-5','Should have','3 SP','Registrar consumos excedentes','Registro separado de mermas y consumos fuera de norma.'],
-  ['APD-49','Should have','3 SP','Autorizar retiro de material adicional','Flujo de excepción para solicitudes por sobre lo presupuestado.'],
+  ['APD-5','Must have','3 SP','Registrar consumos excedentes','Registro separado de mermas y consumos fuera de norma.'],
+  ['APD-49','Must have','3 SP','Autorizar retiro de material adicional','Flujo de excepción para solicitudes por sobre lo presupuestado.'],
   ['APD-86','Should have','3 SP','Rectificar consumo excedente registrado','Corrección auditada de eventos de merma excedente.'],
   ['APD-57','Should have','5 SP','Generar alertas de stock crítico','Panel y notificaciones automáticas de reposición bajo umbral.'],
   ['APD-33','Should have','5 SP','Generar guías digitales de despacho','Emisión de guías de despacho digitales con transportista y destinatario.'],
