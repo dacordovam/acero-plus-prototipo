@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b46">
-<title>AceroPlus | Prototipo Sprint 2</title>
+<title>AceroPlus | Gestión de Bodega y Materiales</title>
 <style>
 :root{--navy:#102b46;--navy2:#183d5e;--blue:#2876c7;--sky:#eaf3fc;--ink:#172b3d;--muted:#66798b;--line:#dce5ec;--bg:#f3f6f8;--white:#fff;--green:#16845b;--greenbg:#e8f5ef;--amber:#ad6a08;--amberbg:#fff3df;--red:#b93838;--redbg:#fdecec;--purple:#6446aa;--purplebg:#f1eefe;--shadow:0 10px 28px #17324a0d}
 *{box-sizing:border-box}
@@ -176,48 +176,20 @@ textarea{min-height:74px;resize:vertical}
 <script>
 (()=>{
 'use strict';
-const KEY='aceroPlusPrototype.v5';
-const JIRA_BOARD='https://poteam.atlassian.net/jira/software/projects/APD/boards/70';
+const KEY='aceroPlusClientDemo.v1';
 const ROLES=['Bodeguero','Operario','Jefe de bodega','Jefe de planta'];
 const AREAS=['Bodega central','Bodega de consumibles','Patio de perfiles','Taller de fabricación','Taller de corte','Montaje'];
 
 const PAGES=[
-  ['dashboard','⌂','Resumen',''],
-  ['inventory','▦','Inventario','S1'],
-  ['operations','⇄','Ingresos y entregas','S1'],
-  ['requests','☷','Solicitudes a bodega','S2'],
-  ['consumption','◉','Límites de consumo','S2'],
-  ['movements','↕','Trazabilidad y lotes','S1+S2'],
-  ['tests','✓','Matriz de pruebas','S1+S2'],
-  ['roadmap','⚑','Backlog futuro','12 HU']
+  ['dashboard','⌂','Resumen'],
+  ['inventory','▦','Inventario'],
+  ['operations','⇄','Ingresos y entregas'],
+  ['requests','☷','Solicitudes a bodega'],
+  ['consumption','◉','Límites de consumo'],
+  ['movements','↕','Trazabilidad y lotes']
 ];
 
-const STORIES=[
-  ['APD-61','Sprint 1','5 SP','Must have','Registrar ingreso de materiales','Registrar material, cantidad, lote, proveedor y observación; actualizar stock y bitácora.','Ingresar un lote nuevo (ej. L-2026-050) y confirmar aumento de stock y evento en trazabilidad.','operations'],
-  ['APD-37','Sprint 1','3 SP','Must have','Registrar entrega de materiales','Entregar desde un lote a un área/proyecto validando stock y límite presupuestario.','Registrar una entrega dentro del saldo y comprobar descuento en lote y bitácora.','operations'],
-  ['APD-9','Sprint 1','3 SP','Must have','Registrar movimientos de materiales','Conservar bitácora append-only con usuario, área, material, lote, cantidad y fecha sin borrado ni edición.','Revisar la bitácora y comprobar que los eventos originales nunca se editan ni eliminan.','movements'],
-  ['APD-53','Sprint 1','3 SP','Should have','Reflejar movimientos en consulta de stock','Reflejar al instante cualquier ingreso, entrega o anulación en la consulta de stock.','Ejecutar un ingreso o entrega y validar inmediatamente el nuevo disponible en Inventario.','inventory'],
-  ['APD-21','Sprint 1','1 SP','Must have','Consultar stock de materiales','Buscar por código, nombre, categoría o lote y revisar stock inicial vs disponible.','Filtrar un material o código de lote y comparar el saldo total con el detalle por lote.','inventory'],
-  ['APD-73','Sprint 2','5 SP','Should have','Consultar historial de movimientos por lote','Seleccionar cualquier lote para revisar proveedor, recepción, saldo inicial/actual y línea de tiempo cronológica.','Abrir L-2026-001 en Trazabilidad y lotes (o desde Inventario) y recorrer su línea de tiempo.','movements'],
-  ['APD-77','Sprint 2','8 SP','Must have','Solicitar materiales a bodega','Crear solicitud asociada a solicitante, área y proyecto; aprobar verificando stock y límite; registrar retiro separado.','Enviar solicitud como Operario, aprobar como Jefe de bodega y registrar retiro como Bodeguero.','requests'],
-  ['APD-41','Sprint 2','5 SP','Should have','Establecer límites de consumo','Configurar límites por proyecto, área y material como Jefe de planta y visualizar porcentaje consumido.','Editar un límite como Jefe de planta y verificar su efecto en Solicitudes y Entregas.','consumption'],
-  ['APD-69','Sprint 2','3 SP','Should have','Anular retiros de materiales','Jefe autorizado anula un retiro mediante modal con motivo; repone stock y crea evento reversa conservando el original.','Anular MOV-0005 como Jefe de bodega, confirmar reposición a 480 kg y revisar vínculo en bitácora.','movements']
-];
 
-const FUTURE_BACKLOG=[
-  ['APD-13','Must have','5 SP','Administrar cuentas del personal','Gestión CRUD de cuentas y permisos reales fuera de los perfiles de prueba.'],
-  ['APD-65','Must have','8 SP','Acceder al sistema desde distintos dispositivos','Validación multiplataforma y sesiones autenticadas en terreno.'],
-  ['APD-17','Should have','3 SP','Adjuntar documentos a materiales','Repositorio completo de Certificados de Colada, planos y fichas técnicas con hash.'],
-  ['APD-25','Should have','8 SP','Visualizar documentos de materiales','Visor documental en línea optimizado para red móvil de taller.'],
-  ['APD-5','Must have','3 SP','Registrar consumos excedentes','Registro separado de mermas y consumos fuera de norma.'],
-  ['APD-49','Must have','3 SP','Autorizar retiro de material adicional','Flujo de excepción para solicitudes por sobre lo presupuestado.'],
-  ['APD-86','Should have','3 SP','Rectificar consumo excedente registrado','Corrección auditada de eventos de merma excedente.'],
-  ['APD-57','Should have','5 SP','Generar alertas de stock crítico','Panel y notificaciones automáticas de reposición bajo umbral.'],
-  ['APD-33','Should have','5 SP','Generar guías digitales de despacho','Emisión de guías de despacho digitales con transportista y destinatario.'],
-  ['APD-45','Should have','5 SP','Adjuntar carpeta técnica a guías de despacho','Empaquetado automático de certificados de colada por despacho.'],
-  ['APD-29','Could have','2 SP','Consultar datos de proveedores','Directorio completo de proveedores y contacto para compras.'],
-  ['APD-81','Could have','3 SP','Exportar documentos','Exportación masiva de respaldos técnicos y carpetas documentales.']
-];
 
 const DEMO={
   version:5,
@@ -269,8 +241,6 @@ let toastTimer=null;
 let moveQuery='';
 let inventoryQuery='';
 let selectedLotRef='MAT-001|L-2026-001';
-let testSprintFilter='all';
-let testResult=null;
 
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -374,25 +344,23 @@ function projectOptions(sel=''){
 
 function pageMeta(p){
   return ({
-    dashboard:['Resumen del incremento','Sprint 1 (5 HU · 15 SP) + Sprint 2 (4 HU · 21 SP) alineados con Jira.'],
-    inventory:['Inventario','Sprint 1 (APD-21, APD-53): consulta de existencias por material y lote.'],
-    operations:['Ingresos y entregas','Sprint 1 (APD-61, APD-37): recepción de lotes y entregas validadas.'],
-    requests:['Solicitudes a bodega','Sprint 2 (APD-77): flujo solicitud → aprobación → retiro validando stock y presupuesto.'],
-    consumption:['Límites de consumo','Sprint 2 (APD-41): definición y control presupuestario por proyecto, área y material.'],
-    movements:['Trazabilidad y lotes','Sprint 1 + Sprint 2 (APD-9, APD-73, APD-69): historial cronológico por lote y anulación auditada.'],
-    tests:['Matriz de pruebas','Verificación de las 9 historias comprometidas y chequeo de integridad por lote.'],
-    roadmap:['Backlog futuro (Post-Sprint 2)','12 historias (53 SP) pendientes de planificar en futuros sprints; no incluidas en este incremento.']
-  })[p]||['Resumen',''];
+    dashboard:['Resumen operativo','Estado general de bodega, lotes activos, solicitudes pendientes y movimientos recientes.'],
+    inventory:['Inventario','Consulta de existencias disponibles por material, ubicación y lote activo.'],
+    operations:['Ingresos y entregas','Recepción de nuevos lotes en bodega y entrega directa de materiales a taller.'],
+    requests:['Solicitudes a bodega','Solicitud de materiales por área y proyecto con aprobación de jefatura y retiro en bodega.'],
+    consumption:['Límites de consumo','Control presupuestario de materiales por proyecto, área y material.'],
+    movements:['Trazabilidad y lotes','Historial cronológico por lote, bitácora inmutable de movimientos y anulación de retiros.']
+  })[p]||['Resumen operativo',''];
 }
 
 function nav(){
   const groups=[
-    ['Incremento Sprint 1 + 2',['dashboard','inventory','operations','requests','consumption','movements']],
-    ['Calidad y planificación',['tests','roadmap']]
+    ['Bodega y operación',['dashboard','inventory','operations','requests']],
+    ['Control y trazabilidad',['consumption','movements']]
   ];
   return groups.map(([g,items])=>`<div class="navlabel">${g}</div><div class="nav">${items.map(k=>{
     const x=PAGES.find(a=>a[0]===k);
-    return `<button class="${page===k?'active':''}" data-page="${k}"><span class="navleft"><span class="ico">${x[1]}</span><span>${x[2]}</span></span>${x[3]?`<span class="sbadge ${x[3].includes('S2')?'s2':''}">${x[3]}</span>`:''}</button>`;
+    return `<button class="${page===k?'active':''}" data-page="${k}"><span class="navleft"><span class="ico">${x[1]}</span><span>${x[2]}</span></span></button>`;
   }).join('')}</div>`).join('');
 }
 
@@ -403,27 +371,23 @@ function shell(){
   $('#root').innerHTML=`<div class="app">
     <aside class="sidebar">
       <div class="brand"><div class="brandmark">AP</div><div><strong>AceroPlus</strong><small>Maestranza · Gestión Bodega</small></div></div>
-      <div class="sprintbox"><b>Incremento activo: Sprint 2</b>9 de 21 historias · 36 de 89 SP<br><a href="${JIRA_BOARD}" target="_blank" rel="noopener" style="color:#ffd082;text-decoration:none;font-weight:700">Abrir tablero Jira APD ↗</a></div>
       ${nav()}
-      <div class="sidefoot">Prototipo alineado al Sprint Backlog.<br>Datos locales en este navegador.<br><button class="btn small" style="margin-top:8px;width:100%;justify-content:center;background:#ffffff14;color:#fff;border-color:#ffffff2e" data-action="open-reset">↺ Reiniciar datos demo</button></div>
+      <div class="sidefoot">Maestranza Acero Plus<br>Sesión local de demostración.<br><button class="btn small" style="margin-top:8px;width:100%;justify-content:center;background:#ffffff14;color:#fff;border-color:#ffffff2e" data-action="open-reset">↺ Reiniciar datos demo</button></div>
     </aside>
     <main class="main">
       <header class="topbar">
-        <div class="crumb">ACERO PLUS / <b>${esc(title)}</b> <span class="tag blue">Sprint 1 + Sprint 2 (9 HU · 36 SP)</span></div>
+        <div class="crumb">ACERO PLUS / <b>${esc(title)}</b></div>
         <div class="topactions">
-          <span class="demo-tag">PROTOTIPO SPRINT 2</span>
-          <label class="rolebox"><span>Perfil</span><select id="profileSelect" aria-label="Perfil de prueba">${state.users.filter(x=>x.active).map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>${esc(x.name)} · ${esc(x.role)}</option>`).join('')}</select></label>
+          <label class="rolebox"><span>Usuario</span><select id="profileSelect" aria-label="Usuario activo">${state.users.filter(x=>x.active).map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>${esc(x.name)} · ${esc(x.role)}</option>`).join('')}</select></label>
         </div>
       </header>
       <div class="content">
         <div class="pagehead">
-          <div><div class="eyebrow">${esc(title)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>
+          <div><div class="eyebrow">Maestranza Acero Plus</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>
           <div class="actions">
-            ${page==='operations'?`<button class="btn primary" data-action="focus-receive">＋ Registrar ingreso</button>`:''}
-            <a class="btn" href="${JIRA_BOARD}" target="_blank" rel="noopener">Tablero Jira ↗</a>
+            ${page==='operations'?`<button class="btn primary" data-action="focus-receive">＋ Registrar ingreso</button>`:page==='dashboard'?`<button class="btn primary" data-page="requests">＋ Nueva solicitud</button>`:""}
           </div>
         </div>
-        <div class="notice"><strong>Alcance verificado (Sprint 1 + Sprint 2):</strong> este prototipo habilita exactamente las 5 historias cerradas en Sprint 1 y las 4 historias incorporadas en Sprint 2 (<code>APD-73</code>, <code>APD-77</code>, <code>APD-41</code>, <code>APD-69</code>). Las 12 historias restantes figuran en <em>Backlog futuro</em>.</div>
         <div id="view">${renderPage()}</div>
       </div>
     </main>
@@ -437,9 +401,7 @@ function renderPage(){
     operations:operationsPage,
     requests:requestsPage,
     consumption:consumptionPage,
-    movements:movementsPage,
-    tests:testsPage,
-    roadmap:roadmapPage
+    movements:movementsPage
   })[page]?.()||dashboardPage();
 }
 
@@ -452,35 +414,34 @@ function dashboardPage(){
   const lotCount=state.materials.reduce((n,m)=>n+m.lots.length,0);
   const recent=[...state.movements].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   return `<div class="hero">
-    <h2>Incremento Sprint 2: Trazabilidad por lote, Solicitudes y Control presupuestario</h2>
-    <p>Completa el ciclo de bodega y taller conectando el historial cronológico de cada lote (APD-73), las solicitudes con verificación de límites (APD-77 y APD-41) y la anulación controlada de retiros (APD-69).</p>
+    <h2>Control de Bodega, Lotes y Consumo por Proyecto</h2>
+    <p>Administra existencias por lote, solicitudes de taller, límites presupuestarios por proyecto y trazabilidad completa de cada movimiento.</p>
     <div class="herofoot">
-      <span class="tag">Perfil activo: ${esc(role())}</span>
-      <span class="tag">Sprint 1: 5 HU (15 SP)</span>
-      <span class="tag">Sprint 2: 4 HU (21 SP)</span>
-      <span class="tag">${state.limits.length} límites configurados</span>
+      <span class="tag">Rol activo: ${esc(role())}</span>
+      <span class="tag">${state.materials.length} materiales activos</span>
+      <span class="tag">${lotCount} lotes en bodega</span>
+      <span class="tag">${state.limits.length} límites presupuestarios</span>
     </div>
   </div>
   <div class="grid stats">
-    ${stat('Materiales',state.materials.length,'Catálogo activo (APD-21)','▦')}
-    ${stat('Lotes trazables',lotCount,'Seguimiento por partida (APD-73)','◫')}
-    ${stat('Solicitudes pendientes',pending,'Por aprobar/retirar (APD-77)','☷')}
-    ${stat('Movimientos en bitácora',state.movements.length,'Historial append-only (APD-9)','↕')}
+    ${stat('Materiales',state.materials.length,'Catálogo activo en bodega','▦')}
+    ${stat('Lotes activos',lotCount,'Con trazabilidad de origen','◫')}
+    ${stat('Solicitudes pendientes',pending,'Por aprobar o retirar','☷')}
+    ${stat('Movimientos registrados',state.movements.length,'Bitácora histórica inmutable','↕')}
   </div>
   <div class="grid two-col">
     <section class="card section">
-      <div class="secthead"><div><h2>Actividad reciente en bitácora</h2><p>Cada evento conserva fecha, lote, usuario y referencia.</p></div><button class="btn small" data-page="movements">Abrir trazabilidad</button></div>
+      <div class="secthead"><div><h2>Actividad reciente en bodega</h2><p>Últimos ingresos, entregas y anulaciones registrados.</p></div><button class="btn small" data-page="movements">Ver trazabilidad</button></div>
       <div class="activity">${recent.map(m=>`<div class="activityrow"><span class="activityicon">${m.kind==='Ingreso'||m.kind==='Saldo inicial'?'＋':m.kind.includes('Anulación')?'↺':'−'}</span><div><b>${esc(m.kind)} · ${esc(mat(m.materialId)?.name||'Material')}</b><p>${fmtQty(m.qty)} ${esc(m.unit)} · Lote ${esc(m.lotCode)} · ${esc(m.area)} · ${esc(m.user)}</p></div><time>${when(m.date)}</time></div>`).join('')}</div>
     </section>
     <section class="card section">
-      <div class="secthead"><div><h2>Estado rápido del Sprint 2</h2><p>Acciones directas para probar el incremento.</p></div></div>
-      <div class="callout">Alcance estricto activo: 5 historias de Sprint 1 + 4 historias de Sprint 2. Las alertas de stock crítico (<code>APD-57</code>) y exportaciones (<code>APD-81</code>) permanecen en <em>Backlog futuro</em>.</div>
+      <div class="secthead"><div><h2>Accesos rápidos</h2><p>Operaciones frecuentes de bodega y supervisión.</p></div></div>
       <div class="quickgrid">
-        <button class="quick" data-page="requests"><div class="staticon">☷</div><div><b>Solicitudes</b><small>${pending} pendiente(s) · APD-77</small></div></button>
-        <button class="quick" data-page="consumption"><div class="staticon">◉</div><div><b>Límites</b><small>Presupuesto · APD-41</small></div></button>
-        <button class="quick" data-action="inspect-lot" data-lot="MAT-001|L-2026-001"><div class="staticon">↕</div><div><b>Historial lote</b><small>L-2026-001 · APD-73</small></div></button>
+        <button class="quick" data-page="requests"><div class="staticon">☷</div><div><b>Solicitudes</b><small>${pending} pendiente(s)</small></div></button>
+        <button class="quick" data-page="consumption"><div class="staticon">◉</div><div><b>Presupuestos</b><small>${state.limits.length} límite(s) activo(s)</small></div></button>
+        <button class="quick" data-action="inspect-lot" data-lot="MAT-001|L-2026-001"><div class="staticon">↕</div><div><b>Historial lote</b><small>L-2026-001</small></div></button>
       </div>
-      <div class="callout" style="margin-top:14px"><b>Prueba sugerida de Sprint 2:</b> cambia al perfil <em>Jefe de bodega</em> para aprobar <code>SOL-0002</code> en Solicitudes o anular <code>MOV-0005</code> en Trazabilidad y lotes.</div>
+      <div class="callout" style="margin-top:14px"><b>Sugerencia de recorrido:</b> cambia de usuario en la barra superior (<em>Operario</em>, <em>Jefe de bodega</em>, <em>Jefe de planta</em> o <em>Bodeguero</em>) para revisar permisos, aprobar <code>SOL-0002</code> o anular <code>MOV-0005</code>.</div>
     </section>
   </div>`;
 }
@@ -490,7 +451,7 @@ function inventoryPage(){
   const rows=state.materials.filter(m=>(m.id+' '+m.name+' '+m.category+' '+m.lots.map(l=>l.code).join(' ')).toLowerCase().includes(q));
   return `<div class="card section">
     <div class="secthead">
-      <div><h2>Catálogo y existencias · APD-21 / APD-53</h2><p>El saldo disponible suma los lotes activos y se actualiza tras cada ingreso, entrega o anulación.</p></div>
+      <div><h2>Catálogo y existencias</h2><p>El saldo disponible suma los lotes activos y se actualiza tras cada ingreso, entrega o anulación.</p></div>
       <div class="actions"><button class="btn primary" data-action="new-material" ${can('receive')?'':'disabled'}>＋ Añadir material</button></div>
     </div>
     <div class="toolbar"><div class="search"><input id="inventorySearch" placeholder="Buscar material, código o lote…" value="${esc(inventoryQuery)}"></div><span class="tag blue">${rows.length} material(es)</span></div>
@@ -524,7 +485,7 @@ function inventoryPage(){
 function operationsPage(){
   return `<div class="grid operationgrid">
     <section class="card section">
-      <div class="secthead"><div><h2>Registrar ingreso · APD-61</h2><p>Registra lote nuevo, proveedor y referencia documental de recepción.</p></div><span class="tag blue">${can('receive')?'Permitido ('+role()+')':'Requiere Bodeguero'}</span></div>
+      <div class="secthead"><div><h2>Registrar ingreso de material</h2><p>Registra lote nuevo, proveedor y referencia documental de recepción.</p></div><span class="tag blue">${can('receive')?'Permitido ('+role()+')':'Requiere Bodeguero'}</span></div>
       ${can('receive')?`<form id="receiveForm"><div class="formgrid">
         <div class="formfield full"><label>Material</label><select name="materialId" required>${state.materials.map(m=>`<option value="${m.id}">${esc(m.name)} · ${esc(m.unit)}</option>`).join('')}</select></div>
         <div class="formfield"><label>Cantidad recibida</label><input name="qty" type="number" min="0.01" step="0.01" required placeholder="Ej. 50"></div>
@@ -536,7 +497,7 @@ function operationsPage(){
       </div><div class="formactions"><button class="btn primary">Confirmar ingreso</button></div></form>`:`<div class="notice red">El perfil <b>${esc(role())}</b> no puede registrar ingresos. Cambia a <em>Bodeguero</em> o <em>Jefe de bodega</em>.</div>`}
     </section>
     <section class="card section">
-      <div class="secthead"><div><h2>Registrar entrega · APD-37</h2><p>Descuenta del lote y valida límite presupuestario si seleccionas proyecto.</p></div><span class="tag blue">${can('deliver')?'Permitido ('+role()+')':'Requiere Bodeguero'}</span></div>
+      <div class="secthead"><div><h2>Registrar entrega a taller</h2><p>Descuenta del lote y valida límite presupuestario si seleccionas proyecto.</p></div><span class="tag blue">${can('deliver')?'Permitido ('+role()+')':'Requiere Bodeguero'}</span></div>
       ${can('deliver')?`<form id="deliverForm"><div class="formgrid">
         <div class="formfield full"><label>Material y lote</label><select name="lotRef" required>${lotOptions()}</select></div>
         <div class="formfield"><label>Cantidad</label><input name="qty" type="number" min="0.01" step="0.01" required placeholder="Ej. 10"></div>
@@ -553,7 +514,7 @@ function requestsPage(){
   const items=[...state.requests].reverse();
   return `<div class="grid two-col">
     <section class="card section">
-      <div class="secthead"><div><h2>Solicitar material a bodega · APD-77</h2><p>Previsualiza saldo del lote y presupuesto disponible del proyecto antes de enviar.</p></div><span class="tag blue">Sprint 2</span></div>
+      <div class="secthead"><div><h2>Solicitar material a bodega</h2><p>Previsualiza saldo del lote y presupuesto disponible del proyecto antes de enviar.</p></div><span class="tag blue">Nueva solicitud</span></div>
       <form id="requestForm">
         <div class="formgrid">
           <div class="formfield full"><label>Material y lote</label><select name="lotRef" id="reqLotRef" required>${lotOptions()}</select></div>
@@ -568,7 +529,7 @@ function requestsPage(){
       </form>
     </section>
     <section class="card section">
-      <div class="secthead"><div><h2>Bandeja de solicitudes · APD-77</h2><p>Flujo: Pendiente → Aprobada (Jefatura) → Entregada (Bodega).</p></div><span class="tag neutral">${items.length} total</span></div>
+      <div class="secthead"><div><h2>Bandeja de solicitudes</h2><p>Flujo: Pendiente → Aprobada (Jefatura) → Entregada (Bodega).</p></div><span class="tag neutral">${items.length} total</span></div>
       ${items.length?`<div class="list">${items.map(r=>{
         const m=mat(r.materialId);
         const tagCls=r.status==='Entregada'?'ok':r.status==='Aprobada'?'blue':r.status==='Rechazada'?'bad':'warn';
@@ -593,17 +554,17 @@ function consumptionPage(){
   const canEdit=can('limit');
   return `<div class="grid two-col">
     <section class="card section">
-      <div class="secthead"><div><h2>Configurar límite de consumo · APD-41</h2><p>Define el tope permitido por proyecto, área y material.</p></div><span class="tag ${canEdit?'ok':'neutral'}">${canEdit?'Permiso Jefe de planta':'Solo consulta'}</span></div>
+      <div class="secthead"><div><h2>Configurar límite de consumo</h2><p>Define el tope permitido por proyecto, área y material.</p></div><span class="tag ${canEdit?'ok':'neutral'}">${canEdit?'Permiso Jefe de planta':'Solo consulta'}</span></div>
       ${canEdit?`<form id="limitForm"><div class="formgrid">
         <div class="formfield"><label>Proyecto</label><select name="projectId" required>${projectOptions()}</select></div>
         <div class="formfield"><label>Área</label>${areaSelect('Taller de fabricación')}</div>
         <div class="formfield full"><label>Material</label><select name="materialId" required>${state.materials.map(m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.unit)})</option>`).join('')}</select></div>
         <div class="formfield"><label>Límite máximo permitido</label><input name="qty" type="number" min="0" step="0.01" required placeholder="Ej. 360"></div>
       </div><div class="formactions"><button class="btn primary">Guardar límite</button></div></form>`:`<div class="notice">Solo el perfil <b>Jefe de planta</b> puede definir o modificar límites. Cambia el perfil arriba para editar.</div>`}
-      <div class="callout">Las entregas directas (<code>APD-37</code>) y aprobaciones de solicitud (<code>APD-77</code>) rechazan cantidades que superen el disponible de cada límite.</div>
+      <div class="callout">Las entregas directas y aprobaciones de solicitud validan automáticamente el saldo disponible de cada límite presupuestario.</div>
     </section>
     <section class="card section">
-      <div class="secthead"><div><h2>Control presupuestario activo · APD-41</h2><p>El consumo neto descuenta entregas y suma reposiciones por anulación.</p></div><span class="tag blue">${state.limits.length} límites</span></div>
+      <div class="secthead"><div><h2>Control presupuestario activo</h2><p>El consumo neto descuenta entregas y suma reposiciones por anulación.</p></div><span class="tag blue">${state.limits.length} límites</span></div>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Proyecto / Área</th><th>Material</th><th>Consumido / Límite</th><th>Avance</th><th>Disponible</th></tr></thead>
@@ -638,7 +599,7 @@ function movementsPage(){
 
   return `<section class="card section" style="margin-bottom:15px">
     <div class="secthead">
-      <div><h2>Historial cronológico por lote · APD-73 (Sprint 2)</h2><p>Selecciona un lote para reconstruir su origen, proveedor, saldo y cada movimiento asociado.</p></div>
+      <div><h2>Historial cronológico por lote</h2><p>Selecciona un lote para reconstruir su origen, proveedor, saldo y cada movimiento asociado.</p></div>
       <div class="actions"><select id="lotInspectorSelect" aria-label="Seleccionar lote">${allLots.map(x=>`<option value="${esc(x.ref)}" ${x.ref===selectedLotRef?'selected':''}>${esc(x.lot.code)} · ${esc(x.material.name)} (${fmtQty(x.lot.qty)} ${esc(x.material.unit)})</option>`).join('')}</select></div>
     </div>
     ${selM&&selL?`<div class="grid stats4" style="margin-bottom:8px">
@@ -663,12 +624,12 @@ function movementsPage(){
 
   <section class="card section">
     <div class="secthead">
-      <div><h2>Bitácora general y anulación de retiros · APD-9 / APD-69</h2><p>La bitácora es inmutable: anular un retiro repone el stock del lote y agrega un evento de reversa vinculado.</p></div>
+      <div><h2>Bitácora general de movimientos</h2><p>La bitácora es inmutable: anular un retiro repone el stock del lote y agrega un evento de reversa vinculado.</p></div>
     </div>
     <div class="toolbar"><div class="search"><input id="moveSearch" placeholder="Buscar ID, lote, material, usuario, motivo…" value="${esc(moveQuery)}"></div><span class="tag blue">${rows.length} evento(s)</span></div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>ID / fecha</th><th>Evento</th><th>Material / lote</th><th>Cantidad</th><th>Área / proyecto</th><th>Usuario</th><th>Detalle / vínculo</th><th>Acción (APD-69)</th></tr></thead>
+        <thead><tr><th>ID / fecha</th><th>Evento</th><th>Material / lote</th><th>Cantidad</th><th>Área / proyecto</th><th>Usuario</th><th>Detalle / vínculo</th><th>Acción</th></tr></thead>
         <tbody>${rows.length?rows.map(x=>{
           const revBy=cancelledIds.get(x.id);
           const tagCls=(x.kind==='Ingreso'||x.kind==='Saldo inicial')?'ok':x.kind==='Anulación retiro'?'purple':'neutral';
@@ -688,54 +649,13 @@ function movementsPage(){
   </section>`;
 }
 
-function testsPage(){
-  const list=STORIES.filter(s=>testSprintFilter==='all'||s[1]===testSprintFilter);
-  return `<div class="card section">
-    <div class="secthead">
-      <div><h2>Matriz de pruebas · Incremento Sprint 1 + Sprint 2</h2><p>9 historias comprometidas en Jira (36 Story Points). Las 12 historias restantes figuran en <em>Backlog futuro</em>.</p></div>
-      <div class="actions"><button class="btn primary" data-action="run-integrity">✓ Ejecutar chequeo de integridad</button></div>
-    </div>
-    ${testResult?`<div class="notice ${testResult.ok?'green':'red'}"><b>${testResult.ok?'Integridad verificada':'Observaciones detectadas'}:</b> ${esc(testResult.message)}</div>`:''}
-    <div class="subnav">
-      <button class="${testSprintFilter==='all'?'active':''}" data-sprint="all">Todas (9 HU · 36 SP)</button>
-      <button class="${testSprintFilter==='Sprint 1'?'active':''}" data-sprint="Sprint 1">Sprint 1 (5 HU · 15 SP)</button>
-      <button class="${testSprintFilter==='Sprint 2'?'active':''}" data-sprint="Sprint 2">Sprint 2 (4 HU · 21 SP)</button>
-    </div>
-    <div class="testrow" style="font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)"><span>Jira / Sprint</span><span>Historia y criterios</span><span>Cómo verificar en el prototipo</span></div>
-    ${list.map(([key,sp,pts,prio,title,crit,steps,dest])=>`<div class="testrow">
-      <div><a class="tag blue" href="https://poteam.atlassian.net/browse/${key}" target="_blank" rel="noopener">${key} ↗</a><br><span class="tag ${sp==='Sprint 2'?'warn':'neutral'}" style="margin-top:5px">${sp} · ${pts}</span></div>
-      <div><h3>${esc(title)}</h3><small>${esc(prio)} · ${esc(crit)}</small></div>
-      <p>${esc(steps)} <button class="btn small" style="margin-left:6px" data-page="${dest}">Abrir sección</button></p>
-    </div>`).join('')}
-  </div>`;
-}
 
-function roadmapPage(){
-  return `<div class="card section">
-    <div class="secthead">
-      <div><h2>Backlog futuro · Fuera del incremento Sprint 1 + Sprint 2</h2><p>Como mejora tras la Evaluación 3, este prototipo separa explícitamente las 12 historias (53 SP) que aún permanecen en el Product Backlog de Jira.</p></div>
-      <span class="tag neutral">12 historias · 53 SP</span>
-    </div>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Jira</th><th>Prioridad MoSCoW</th><th>Estimación</th><th>Historia de usuario</th><th>Estado en el prototipo</th></tr></thead>
-        <tbody>${FUTURE_BACKLOG.map(([k,pr,sp,title,desc])=>`<tr>
-          <td><a class="tag blue" href="https://poteam.atlassian.net/browse/${k}" target="_blank" rel="noopener">${k} ↗</a></td>
-          <td>${esc(pr)}</td>
-          <td>${esc(sp)}</td>
-          <td><b>${esc(title)}</b><br><small>${esc(desc)}</small></td>
-          <td><span class="tag neutral">Planificable Sprint 3+</span></td>
-        </tr>`).join('')}</tbody>
-      </table>
-    </div>
-  </div>`;
-}
 
 function loginPage(){
   return `<div class="login"><div class="loginbox">
-    <div class="brand"><div class="brandmark">AP</div><div><strong>AceroPlus</strong><small>Prototipo funcional · Sprint 2</small></div></div>
-    <h1>Ingresar al prototipo</h1>
-    <p>Selecciona un perfil para probar el incremento Sprint 1 + Sprint 2.</p>
+    <div class="brand"><div class="brandmark">AP</div><div><strong>AceroPlus</strong><small>Gestión de Bodega y Materiales</small></div></div>
+    <h1>Ingresar a AceroPlus</h1>
+    <p>Selecciona tu usuario para acceder a la plataforma de bodega.</p>
     <label for="loginSelect">Perfil</label>
     <select id="loginSelect">${state.users.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.role)}</option>`).join('')}</select>
     <button class="btn primary" style="margin-top:15px;width:100%;justify-content:center" data-action="login">Entrar</button>
@@ -762,7 +682,7 @@ function openCancelModal(movId){
   const mv=state.movements.find(x=>x.id===movId);
   if(!mv)return;
   const m=mat(mv.materialId);
-  openModal(`<div class="modalhead"><h2>Anular retiro · APD-69 (${esc(mv.id)})</h2><button class="xbtn" data-action="close-modal">×</button></div>
+  openModal(`<div class="modalhead"><h2>Anular retiro (${esc(mv.id)})</h2><button class="xbtn" data-action="close-modal">×</button></div>
     <p style="font-size:13px;color:var(--muted);margin-top:0">Esta acción repondrá <b>${fmtQty(mv.qty)} ${esc(mv.unit)}</b> al lote <code>${esc(mv.lotCode)}</code> y registrará un nuevo evento de <em>Anulación retiro</em> conservando intacto <code>${esc(mv.id)}</code>.</p>
     <form id="cancelModalForm" data-mov-id="${esc(mv.id)}">
       <div class="formfield"><label>Material / área</label><input value="${esc((m?.name||'')+' · '+mv.area)}" disabled></div>
@@ -786,7 +706,7 @@ function openNewMaterialModal(){
 
 function openResetModal(){
   openModal(`<div class="modalhead"><h2>Restablecer datos de demostración</h2><button class="xbtn" data-action="close-modal">×</button></div>
-    <p style="font-size:13px;color:var(--muted)">Se restaurarán los materiales, lotes, límites, solicitudes y movimientos iniciales del incremento Sprint 2.</p>
+    <p style="font-size:13px;color:var(--muted)">Se restaurarán los materiales, lotes, límites, solicitudes y movimientos iniciales de demostración.</p>
     <div class="formactions"><button type="button" class="btn" data-action="close-modal">Cancelar</button><button type="button" class="btn danger" data-action="confirm-reset">Sí, restablecer</button></div>`);
 }
 
@@ -841,29 +761,6 @@ function submitHandlers(){
   updateRequestPreview();
 }
 
-function runIntegrityCheck(){
-  const errs=[];
-  for(const m of state.materials){
-    for(const l of m.lots){
-      const q=Number(l.qty);
-      if(!Number.isFinite(q)||q<0)errs.push(`Saldo negativo en ${l.code}`);
-      const moves=state.movements.filter(x=>x.materialId===m.id&&x.lotCode===l.code);
-      const expected=moves.reduce((acc,x)=>{
-        if(['Saldo inicial','Ingreso','Anulación retiro'].includes(x.kind))return acc+Number(x.qty);
-        if(x.kind==='Entrega')return acc-Number(x.qty);
-        return acc;
-      },0);
-      if(Math.abs(expected-q)>1e-6)errs.push(`Descuadre en ${l.code}: bitácora=${expected}, lote=${q}`);
-    }
-  }
-  const ids=state.movements.map(x=>x.id);
-  if(new Set(ids).size!==ids.length)errs.push('IDs de movimiento duplicados');
-  testResult={
-    ok:!errs.length,
-    message:errs.length?errs.join(' · '):`${state.materials.length} materiales, ${state.materials.reduce((n,m)=>n+m.lots.length,0)} lotes, ${state.movements.length} movimientos y ${state.requests.length} solicitudes cuadrados al 100% contra bitácora.`
-  };
-  render();
-}
 
 function act(btn){
   const a=btn.dataset.action,idv=btn.dataset.id;
@@ -875,8 +772,7 @@ function act(btn){
   if(a==='open-cancel'){if(!allow('cancel'))return;openCancelModal(idv);return}
   if(a==='new-material'){if(!allow('receive'))return;openNewMaterialModal();return}
   if(a==='open-reset'){openResetModal();return}
-  if(a==='confirm-reset'){state=clone(DEMO);save();closeModal();toast('Estado inicial de Sprint 2 restaurado.');render();return}
-  if(a==='run-integrity'){runIntegrityCheck();return}
+  if(a==='confirm-reset'){state=clone(DEMO);save();closeModal();toast('Datos de demostración restaurados.');render();return}
   if(a==='approve-request'||a==='reject-request'){
     if(!allow('approve')||!r)return;
     const m=mat(r.materialId),l=lot(m,r.lotCode);
@@ -913,7 +809,6 @@ function bind(){
     const b=e.target.closest('button');
     if(!b)return;
     if(b.dataset.page){setView(b.dataset.page);return}
-    if(b.dataset.sprint){testSprintFilter=b.dataset.sprint;render();return}
     if(b.dataset.action){act(b);return}
   });
   document.addEventListener('submit',e=>{
