@@ -176,7 +176,7 @@ textarea{min-height:74px;resize:vertical}
 <script>
 (()=>{
 'use strict';
-const KEY='aceroPlusClientDemo.v1';
+const KEY='aceroPlusClientDemo.v2';
 const ROLES=['Bodeguero','Operario','Jefe de bodega','Jefe de planta'];
 const AREAS=['Bodega central','Bodega de consumibles','Patio de perfiles','Taller de fabricación','Taller de corte','Montaje'];
 
@@ -196,9 +196,9 @@ const DEMO={
   currentUser:'u1',
   users:[
     {id:'u1',name:'Daniel Córdova',role:'Bodeguero',active:true,email:'da.cordovam@duocuc.cl'},
-    {id:'u2',name:'María Rojas',role:'Operario',active:true,email:'maria.rojas@acero.example'},
-    {id:'u3',name:'Jefe de Bodega',role:'Jefe de bodega',active:true,email:'jefe.bodega@acero.example'},
-    {id:'u4',name:'Jefe de Planta',role:'Jefe de planta',active:true,email:'jefe.planta@acero.example'}
+    {id:'u2',name:'Jeoffrey Aravena',role:'Operario',active:true,email:'j.aravena@acero.example'},
+    {id:'u3',name:'Marcel Umanzor',role:'Jefe de bodega',active:true,email:'m.umanzor@acero.example'},
+    {id:'u4',name:'Isaac Díaz',role:'Jefe de planta',active:true,email:'i.diaz@acero.example'}
   ],
   materials:[
     {id:'MAT-001',name:'Plancha de acero A36 · 6 mm',category:'Acero',unit:'kg',location:'Bodega central',lots:[{code:'L-2026-001',qty:360,supplierId:'PROV-01',receivedAt:'2026-11-10',ref:'Cert. Colada COL-A36-001'}]},
@@ -222,8 +222,8 @@ const DEMO={
     {projectId:'PROY-26-021',area:'Montaje',materialId:'MAT-001',qty:220}
   ],
   requests:[
-    {id:'SOL-0001',materialId:'MAT-001',lotCode:'L-2026-001',qty:120,unit:'kg',area:'Taller de fabricación',requester:'María Rojas',projectId:'PROY-26-014',reason:'Armado inicial vigas eje A-B',status:'Entregada',createdAt:'2026-12-01T10:15:00.000Z',decision:'Entregada por Daniel Córdova'},
-    {id:'SOL-0002',materialId:'MAT-001',lotCode:'L-2026-001',qty:45,unit:'kg',area:'Taller de fabricación',requester:'María Rojas',projectId:'PROY-26-014',reason:'Placas base de refuerzo sector norte',status:'Pendiente',createdAt:'2026-12-05T14:30:00.000Z',decision:''}
+    {id:'SOL-0001',materialId:'MAT-001',lotCode:'L-2026-001',qty:120,unit:'kg',area:'Taller de fabricación',requester:'Jeoffrey Aravena',projectId:'PROY-26-014',reason:'Armado inicial vigas eje A-B',status:'Entregada',createdAt:'2026-12-01T10:15:00.000Z',decision:'Entregada por Daniel Córdova'},
+    {id:'SOL-0002',materialId:'MAT-001',lotCode:'L-2026-001',qty:45,unit:'kg',area:'Taller de fabricación',requester:'Jeoffrey Aravena',projectId:'PROY-26-014',reason:'Placas base de refuerzo sector norte',status:'Pendiente',createdAt:'2026-12-05T14:30:00.000Z',decision:''}
   ],
   movements:[
     {id:'MOV-0001',kind:'Saldo inicial',materialId:'MAT-001',lotCode:'L-2026-001',qty:480,unit:'kg',area:'Bodega central',projectId:'',user:'Sistema inicial',date:'2026-11-10T09:00:00.000Z',reason:'Carga inicial con Certificado COL-A36-001',sourceId:''},
