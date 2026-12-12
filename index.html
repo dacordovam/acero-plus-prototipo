@@ -176,7 +176,7 @@ textarea{min-height:74px;resize:vertical}
 <script>
 (()=>{
 'use strict';
-const KEY='aceroPlusPrototype.v4';
+const KEY='aceroPlusPrototype.v5';
 const JIRA_BOARD='https://poteam.atlassian.net/jira/software/projects/APD/boards/70';
 const ROLES=['Bodeguero','Operario','Jefe de bodega','Jefe de planta'];
 const AREAS=['Bodega central','Bodega de consumibles','Patio de perfiles','Taller de fabricación','Taller de corte','Montaje'];
@@ -189,8 +189,7 @@ const PAGES=[
   ['consumption','◉','Límites de consumo','S2'],
   ['movements','↕','Trazabilidad y lotes','S1+S2'],
   ['tests','✓','Matriz de pruebas','S1+S2'],
-  ['roadmap','⚑','Backlog futuro','12 HU'],
-  ['backup','⇩','Respaldos y demo','']
+  ['roadmap','⚑','Backlog futuro','12 HU']
 ];
 
 const STORIES=[
@@ -221,7 +220,7 @@ const FUTURE_BACKLOG=[
 ];
 
 const DEMO={
-  version:4,
+  version:5,
   currentUser:'u1',
   users:[
     {id:'u1',name:'Daniel Córdova',role:'Bodeguero',active:true,email:'da.cordovam@duocuc.cl'},
@@ -230,10 +229,10 @@ const DEMO={
     {id:'u4',name:'Jefe de Planta',role:'Jefe de planta',active:true,email:'jefe.planta@acero.example'}
   ],
   materials:[
-    {id:'MAT-001',name:'Plancha de acero A36 · 6 mm',category:'Acero',unit:'kg',min:160,location:'Bodega central',lots:[{code:'L-2026-001',qty:360,supplierId:'PROV-01',receivedAt:'2026-11-10',ref:'Cert. Colada COL-A36-001'}]},
-    {id:'MAT-002',name:'Perfil tubular 100 × 100 mm',category:'Acero',unit:'m',min:45,location:'Patio de perfiles',lots:[{code:'L-2026-008',qty:125,supplierId:'PROV-02',receivedAt:'2026-11-12',ref:'Cert. Colada COL-PT-008'}]},
-    {id:'MAT-003',name:'Electrodo E7018 · 3,2 mm',category:'Insumo',unit:'kg',min:30,location:'Bodega de consumibles',lots:[{code:'L-2026-014',qty:72,supplierId:'PROV-01',receivedAt:'2026-11-13',ref:'Lote E7018-14'}]},
-    {id:'MAT-004',name:'Disco de corte 7 pulgadas',category:'Herramienta',unit:'un',min:18,location:'Bodega de consumibles',lots:[{code:'L-2026-021',qty:24,supplierId:'PROV-03',receivedAt:'2026-11-14',ref:'Guía PROV-03-21'}]}
+    {id:'MAT-001',name:'Plancha de acero A36 · 6 mm',category:'Acero',unit:'kg',location:'Bodega central',lots:[{code:'L-2026-001',qty:360,supplierId:'PROV-01',receivedAt:'2026-11-10',ref:'Cert. Colada COL-A36-001'}]},
+    {id:'MAT-002',name:'Perfil tubular 100 × 100 mm',category:'Acero',unit:'m',location:'Patio de perfiles',lots:[{code:'L-2026-008',qty:125,supplierId:'PROV-02',receivedAt:'2026-11-12',ref:'Cert. Colada COL-PT-008'}]},
+    {id:'MAT-003',name:'Electrodo E7018 · 3,2 mm',category:'Insumo',unit:'kg',location:'Bodega de consumibles',lots:[{code:'L-2026-014',qty:72,supplierId:'PROV-01',receivedAt:'2026-11-13',ref:'Lote E7018-14'}]},
+    {id:'MAT-004',name:'Disco de corte 7 pulgadas',category:'Herramienta',unit:'un',location:'Bodega de consumibles',lots:[{code:'L-2026-021',qty:24,supplierId:'PROV-03',receivedAt:'2026-11-14',ref:'Guía PROV-03-21'}]}
   ],
   suppliers:[
     {id:'PROV-01',name:'Aceros Chile'},
@@ -280,7 +279,7 @@ function clone(v){return JSON.parse(JSON.stringify(v))}
 function loadState(){
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
-    return s&&s.version===4?s:clone(DEMO);
+    return s&&s.version===5?s:clone(DEMO);
   }catch{return clone(DEMO)}
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
@@ -334,7 +333,7 @@ function remainingLimit(projectId,area,materialId){
 
 function statusStock(m){
   const n=total(m);
-  return n<=m.min?['Bajo umbral','warn']:['Disponible','ok'];
+  return n>0?['Disponible','ok']:['Sin stock','neutral'];
 }
 function when(v){return new Intl.DateTimeFormat('es-CL',{dateStyle:'short',timeStyle:'short'}).format(new Date(v))}
 function today(){return new Date().toISOString().slice(0,10)}
@@ -382,15 +381,14 @@ function pageMeta(p){
     consumption:['Límites de consumo','Sprint 2 (APD-41): definición y control presupuestario por proyecto, área y material.'],
     movements:['Trazabilidad y lotes','Sprint 1 + Sprint 2 (APD-9, APD-73, APD-69): historial cronológico por lote y anulación auditada.'],
     tests:['Matriz de pruebas','Verificación de las 9 historias comprometidas y chequeo de integridad por lote.'],
-    roadmap:['Backlog futuro (Post-Sprint 2)','12 historias (53 SP) pendientes de planificar en futuros sprints; no incluidas en este incremento.'],
-    backup:['Respaldos y demo','Exportación CSV/JSON y restauración del estado de demostración Sprint 2.']
+    roadmap:['Backlog futuro (Post-Sprint 2)','12 historias (53 SP) pendientes de planificar en futuros sprints; no incluidas en este incremento.']
   })[p]||['Resumen',''];
 }
 
 function nav(){
   const groups=[
     ['Incremento Sprint 1 + 2',['dashboard','inventory','operations','requests','consumption','movements']],
-    ['Calidad y planificación',['tests','roadmap','backup']]
+    ['Calidad y planificación',['tests','roadmap']]
   ];
   return groups.map(([g,items])=>`<div class="navlabel">${g}</div><div class="nav">${items.map(k=>{
     const x=PAGES.find(a=>a[0]===k);
@@ -407,7 +405,7 @@ function shell(){
       <div class="brand"><div class="brandmark">AP</div><div><strong>AceroPlus</strong><small>Maestranza · Gestión Bodega</small></div></div>
       <div class="sprintbox"><b>Incremento activo: Sprint 2</b>9 de 21 historias · 36 de 89 SP<br><a href="${JIRA_BOARD}" target="_blank" rel="noopener" style="color:#ffd082;text-decoration:none;font-weight:700">Abrir tablero Jira APD ↗</a></div>
       ${nav()}
-      <div class="sidefoot">Prototipo alineado al Sprint Backlog.<br>Datos locales en este navegador.</div>
+      <div class="sidefoot">Prototipo alineado al Sprint Backlog.<br>Datos locales en este navegador.<br><button class="btn small" style="margin-top:8px;width:100%;justify-content:center;background:#ffffff14;color:#fff;border-color:#ffffff2e" data-action="open-reset">↺ Reiniciar datos demo</button></div>
     </aside>
     <main class="main">
       <header class="topbar">
@@ -441,8 +439,7 @@ function renderPage(){
     consumption:consumptionPage,
     movements:movementsPage,
     tests:testsPage,
-    roadmap:roadmapPage,
-    backup:backupPage
+    roadmap:roadmapPage
   })[page]?.()||dashboardPage();
 }
 
@@ -454,7 +451,6 @@ function dashboardPage(){
   const pending=state.requests.filter(r=>r.status==='Pendiente').length;
   const lotCount=state.materials.reduce((n,m)=>n+m.lots.length,0);
   const recent=[...state.movements].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
-  const low=state.materials.filter(m=>total(m)<=m.min);
   return `<div class="hero">
     <h2>Incremento Sprint 2: Trazabilidad por lote, Solicitudes y Control presupuestario</h2>
     <p>Completa el ciclo de bodega y taller conectando el historial cronológico de cada lote (APD-73), las solicitudes con verificación de límites (APD-77 y APD-41) y la anulación controlada de retiros (APD-69).</p>
@@ -478,7 +474,7 @@ function dashboardPage(){
     </section>
     <section class="card section">
       <div class="secthead"><div><h2>Estado rápido del Sprint 2</h2><p>Acciones directas para probar el incremento.</p></div></div>
-      ${low.length?low.map(m=>`<div class="listitem"><div><b>${esc(m.name)}</b><small>${fmtQty(total(m))} ${esc(m.unit)} · umbral ${fmtQty(m.min)}</small></div><span class="tag warn">Bajo umbral</span></div>`).join(''):'<div class="callout">Todos los materiales de muestra están sobre su umbral mínimo.</div>'}
+      <div class="callout">Alcance estricto activo: 5 historias de Sprint 1 + 4 historias de Sprint 2. Las alertas de stock crítico (<code>APD-57</code>) y exportaciones (<code>APD-81</code>) permanecen en <em>Backlog futuro</em>.</div>
       <div class="quickgrid">
         <button class="quick" data-page="requests"><div class="staticon">☷</div><div><b>Solicitudes</b><small>${pending} pendiente(s) · APD-77</small></div></button>
         <button class="quick" data-page="consumption"><div class="staticon">◉</div><div><b>Límites</b><small>Presupuesto · APD-41</small></div></button>
@@ -495,12 +491,12 @@ function inventoryPage(){
   return `<div class="card section">
     <div class="secthead">
       <div><h2>Catálogo y existencias · APD-21 / APD-53</h2><p>El saldo disponible suma los lotes activos y se actualiza tras cada ingreso, entrega o anulación.</p></div>
-      <div class="actions"><button class="btn" data-action="export-stock">⇩ Exportar CSV</button><button class="btn primary" data-action="new-material" ${can('receive')?'':'disabled'}>＋ Añadir material</button></div>
+      <div class="actions"><button class="btn primary" data-action="new-material" ${can('receive')?'':'disabled'}>＋ Añadir material</button></div>
     </div>
     <div class="toolbar"><div class="search"><input id="inventorySearch" placeholder="Buscar material, código o lote…" value="${esc(inventoryQuery)}"></div><span class="tag blue">${rows.length} material(es)</span></div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Material / código</th><th>Stock inicial</th><th>Disponible</th><th>Estado</th><th>Umbral</th><th>Lotes</th><th>Ubicación</th><th>Trazabilidad</th></tr></thead>
+        <thead><tr><th>Material / código</th><th>Stock inicial</th><th>Disponible</th><th>Estado</th><th>Lotes</th><th>Ubicación</th><th>Trazabilidad</th></tr></thead>
         <tbody>${rows.length?rows.map(m=>{
           const [s,c]=statusStock(m);
           return `<tr>
@@ -508,12 +504,11 @@ function inventoryPage(){
             <td>${fmtQty(initialStock(m.id))} ${esc(m.unit)}</td>
             <td><b>${fmtQty(total(m))} ${esc(m.unit)}</b></td>
             <td><span class="tag ${c}">${s}</span></td>
-            <td>${fmtQty(m.min)} ${esc(m.unit)}</td>
             <td>${m.lots.map(l=>`<span class="tag neutral">${esc(l.code)} · ${fmtQty(l.qty)}</span>`).join(' ')||'—'}</td>
             <td>${esc(m.location||'—')}</td>
             <td>${m.lots[0]?`<button class="btn small" data-action="inspect-lot" data-lot="${esc(m.id+'|'+m.lots[0].code)}">Ver lote ↗</button>`:'—'}</td>
           </tr>`;
-        }).join(''):'<tr><td colspan="8" class="empty">No hay coincidencias.</td></tr>'}</tbody>
+        }).join(''):'<tr><td colspan="7" class="empty">No hay coincidencias.</td></tr>'}</tbody>
       </table>
     </div>
   </div>
@@ -669,7 +664,6 @@ function movementsPage(){
   <section class="card section">
     <div class="secthead">
       <div><h2>Bitácora general y anulación de retiros · APD-9 / APD-69</h2><p>La bitácora es inmutable: anular un retiro repone el stock del lote y agrega un evento de reversa vinculado.</p></div>
-      <div class="actions"><button class="btn" data-action="export-movements">⇩ Exportar CSV</button></div>
     </div>
     <div class="toolbar"><div class="search"><input id="moveSearch" placeholder="Buscar ID, lote, material, usuario, motivo…" value="${esc(moveQuery)}"></div><span class="tag blue">${rows.length} evento(s)</span></div>
     <div class="tablewrap">
@@ -737,24 +731,6 @@ function roadmapPage(){
   </div>`;
 }
 
-function backupPage(){
-  return `<div class="grid two-col">
-    <section class="card section">
-      <div class="secthead"><div><h2>Exportar datos del prototipo</h2><p>Respaldo en JSON o tablas CSV para revisión e informes.</p></div></div>
-      <div class="list">
-        <div class="listitem"><div><b>Respaldo completo JSON</b><small>Materiales, lotes, límites, solicitudes y bitácora de movimientos.</small></div><button class="btn small" data-action="backup">⇩ Descargar JSON</button></div>
-        <div class="listitem"><div><b>Inventario actual CSV</b><small>Stock disponible desglosado por material y lote.</small></div><button class="btn small" data-action="export-stock">⇩ Exportar CSV</button></div>
-        <div class="listitem"><div><b>Bitácora de movimientos CSV</b><small>Historial append-only completo incluyendo anulaciones.</small></div><button class="btn small" data-action="export-movements">⇩ Exportar CSV</button></div>
-      </div>
-    </section>
-    <section class="card section">
-      <div class="secthead"><div><h2>Restaurar estado inicial Sprint 2</h2><p>Vuelve a cargar los datos base de demostración (con SOL-0002 pendiente y MOV-0005 trazable).</p></div></div>
-      <button class="btn danger" data-action="open-reset">Restablecer prototipo</button>
-      <div style="margin-top:16px" class="formfield"><label>Importar respaldo JSON</label><input type="file" id="importBackup" accept="application/json"></div>
-    </section>
-  </div>`;
-}
-
 function loginPage(){
   return `<div class="login"><div class="loginbox">
     <div class="brand"><div class="brandmark">AP</div><div><strong>AceroPlus</strong><small>Prototipo funcional · Sprint 2</small></div></div>
@@ -802,8 +778,7 @@ function openNewMaterialModal(){
         <div class="formfield full"><label>Nombre del material</label><input name="name" required placeholder="Ej. Ángulo laminado 50 × 50 mm"></div>
         <div class="formfield"><label>Categoría</label><input name="category" value="Acero" required></div>
         <div class="formfield"><label>Unidad (kg, m, un)</label><input name="unit" value="kg" required></div>
-        <div class="formfield"><label>Umbral mínimo</label><input name="min" type="number" min="0" step="1" value="20" required></div>
-        <div class="formfield"><label>Ubicación</label><input name="location" value="Bodega central" required></div>
+        <div class="formfield full"><label>Ubicación</label><input name="location" value="Bodega central" required></div>
       </div>
       <div class="formactions"><button type="button" class="btn" data-action="close-modal">Cancelar</button><button class="btn primary">Guardar material</button></div>
     </form>`);
@@ -815,13 +790,6 @@ function openResetModal(){
     <div class="formactions"><button type="button" class="btn" data-action="close-modal">Cancelar</button><button type="button" class="btn danger" data-action="confirm-reset">Sí, restablecer</button></div>`);
 }
 
-function download(name,content,type='application/octet-stream'){
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([content],{type}));
-  a.download=name;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-}
-function csv(rows){return rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
 function onSubmit(sel,fn){
   const e=$(sel);
   if(e)e.addEventListener('submit',ev=>{ev.preventDefault();fn(Object.fromEntries(new FormData(e)),e);});
@@ -908,9 +876,6 @@ function act(btn){
   if(a==='new-material'){if(!allow('receive'))return;openNewMaterialModal();return}
   if(a==='open-reset'){openResetModal();return}
   if(a==='confirm-reset'){state=clone(DEMO);save();closeModal();toast('Estado inicial de Sprint 2 restaurado.');render();return}
-  if(a==='backup'){download('acero-plus-sprint2-respaldo.json',JSON.stringify(state,null,2),'application/json');return}
-  if(a==='export-stock'){download('inventario-acero-plus-sprint2.csv','\ufeff'+csv([['Código','Material','Lote','Saldo','Unidad','Umbral','Estado'],...state.materials.flatMap(m=>m.lots.map(l=>[m.id,m.name,l.code,l.qty,m.unit,m.min,statusStock(m)[0]]))]),'text/csv;charset=utf-8');return}
-  if(a==='export-movements'){download('bitacora-acero-plus-sprint2.csv','\ufeff'+csv([['ID','Evento','Material','Lote','Cantidad','Unidad','Área','Proyecto','Usuario','Fecha','Detalle','Origen'],...state.movements.map(x=>[x.id,x.kind,mat(x.materialId)?.name,x.lotCode,x.qty,x.unit,x.area,proj(x.projectId)?.name||'',x.user,x.date,x.reason,x.sourceId])]),'text/csv;charset=utf-8');return}
   if(a==='run-integrity'){runIntegrityCheck();return}
   if(a==='approve-request'||a==='reject-request'){
     if(!allow('approve')||!r)return;
@@ -971,7 +936,7 @@ function bind(){
       e.preventDefault();
       if(!allow('receive'))return;
       const fd=Object.fromEntries(new FormData(e.target));
-      state.materials.push({id:'MAT-'+String(state.counters.material++).padStart(3,'0'),name:fd.name.trim(),category:fd.category.trim(),unit:fd.unit.trim(),min:Number(fd.min)||0,location:fd.location.trim(),lots:[]});
+      state.materials.push({id:'MAT-'+String(state.counters.material++).padStart(3,'0'),name:fd.name.trim(),category:fd.category.trim(),unit:fd.unit.trim(),location:fd.location.trim(),lots:[]});
       save();closeModal();toast('Material agregado al catálogo.');render();
     }
   });
@@ -979,10 +944,6 @@ function bind(){
     if(e.target.id==='profileSelect'){state.currentUser=e.target.value;save();render()}
     if(e.target.id==='lotInspectorSelect'){selectedLotRef=e.target.value;render()}
     if(['reqLotRef','reqProjectId'].includes(e.target.id)||(e.target.name==='area'&&e.target.closest('#requestForm')))updateRequestPreview();
-    if(e.target.id==='importBackup'){
-      const f=e.target.files[0];
-      if(f){const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!Array.isArray(j.materials)||!Array.isArray(j.movements))throw Error();state=j;save();toast('Respaldo importado.');render()}catch{toast('El JSON no es un respaldo válido.',true)}};rd.readAsText(f)}
-    }
   });
   document.addEventListener('input',e=>{
     if(e.target.id==='inventorySearch'){inventoryQuery=e.target.value;const pos=e.target.selectionStart;$('#view').innerHTML=inventoryPage();const q=$('#inventorySearch');q.focus();q.setSelectionRange(pos,pos)}
